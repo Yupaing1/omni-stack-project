@@ -47,7 +47,7 @@
 
 ```bash
 # リポジトリのクローン
-git clone [https://github.com/yupaing/omni-stack-project.git](https://github.com/yupaing/omni-stack-project.git)
+git clone [(https://omni-stack-project.vercel.app/shop)]https://omni-stack-project-4q8b.vercel.app/
 
 # Docker Compose で起動
 docker-compose up --build
