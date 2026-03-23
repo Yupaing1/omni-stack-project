@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  admin:
+    build:
+      context: ./apps/admin
+    ports:
+      - "3001:3000" # အပြင်က 3001 နဲ့ ခေါ်ရင် အထဲက 3000 ဆီ ပို့မယ်
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8081
+    depends_on:
+      - db
+
+  storefront:
+    build: ./apps/storefront
+    container_name: omni-storefront
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/storefront:/app
+      - /app/node_modules # <--- ဒါကို ထည့်ပေးပါ (အရေးကြီးသည်)
+      - /app/.next
+
+    depends_on:
+      - auth-service
+      - order-service
+      - analytics-service
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./services/auth-service:/var/www
+    depends_on:
+      - db
+
+  # Go Service ကို အောက်မှာ ထည့်ပေးပါ
+  order-service:
+    build:
+      context: ./services/order-service
+    container_name: omni-order-service
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./services/order-service:/app
+    environment:
+      - APP_ENV=local
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: omni_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword
+
+  analytics-service:
+    build:
+      context: ./services/analytics-service
+    container_name: omni-analytics-service
+    ports:
+      - "8082:8082" # Local port 8082 ကို သုံးမယ်
+    volumes:
+      - ./services/analytics-service:/app
+  redis:
+    image: redis:alpine
+    container_name: omni-redis
+
+volumes:
+  db_data:
